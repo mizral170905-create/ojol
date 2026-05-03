@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>OjekOnline - Ride & Delivery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif; }
+        body { background-image : url(2.jpg) }
+        .app-wrapper { max-width: 500px; margin: 0 auto; }
+        
+        /* Bottom Navigation */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.98); backdrop-filter: blur(10px); display: flex; justify-content: space-around; align-items: center; padding: 10px 8px 20px; border-top-left-radius: 28px; border-top-right-radius: 28px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 1000; max-width: 500px; margin: 0 auto; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px 10px; border-radius: 30px; transition: all 0.2s ease; color: #94a3b8; }
+        .nav-item i { font-size: 18px; }
+        .nav-item span { font-size: 9px; font-weight: 600; }
+        .nav-item.active { color: #f97316; background: #fff7ed; }
+        
+        .pages-container { margin-bottom: 80px; }
+        .page { display: none; animation: fadeSlide 0.3s ease; }
+        .page.active-page { display: block; }
+        
+        /* Card Styles */
+        .card { background: white; border-radius: 28px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.03); }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1.5px solid #f1f5f9; }
+        .card-header h3 { font-size: 16px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+        .card-header h3 i { color: #f97316; }
+        
+        .header { background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 32px; padding: 20px 24px; color: white; margin-bottom: 20px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .logo { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .saldo-section { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); padding: 12px 18px; border-radius: 24px; margin-top: 4px; }
+        .saldo-label { font-size: 12px; opacity: 0.9; }
+        .saldo-nominal { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .btn-topup { background: rgba(255,255,255,0.25); border: none; color: white; padding: 8px 18px; border-radius: 40px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-topup:active { transform: scale(0.96); }
+        
+        .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+        .service-card { background: white; border-radius: 24px; padding: 14px 8px; text-align: center; cursor: pointer; border: 2px solid transparent; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.2s; }
+        .service-card.active { border-color: #f97316; background: #fff7ed; box-shadow: 0 8px 20px rgba(249,115,22,0.15); }
+        .service-card i { font-size: 28px; color: #f97316; margin-bottom: 8px; }
+        .service-card span { display: block; font-size: 12px; font-weight: 700; color: #1e293b; }
+        
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px; margin-left: 4px; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 14px 16px; border: 1.5px solid #e2e8f0; border-radius: 24px; font-size: 14px; background: #fefefe; transition: 0.15s; }
+        .input-group input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.1); }
+        
+        .payment-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+        .payment-item { background: #f8fafc; border-radius: 18px; padding: 10px 4px; text-align: center; cursor: pointer; border: 1.5px solid transparent; transition: 0.15s; }
+        .payment-item.selected { background: #fef3c7; border-color: #f97316; transform: scale(0.97); }
+        .payment-item i { font-size: 18px; color: #f97316; display: block; margin-bottom: 5px; }
+        .payment-item span { font-size: 9px; font-weight: 600; color: #1e293b; }
+        
+        .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+        .menu-item { background: white; border-radius: 20px; padding: 12px 8px; border: 1px solid #f1f5f9; text-align: center; transition: 0.2s; }
+        .menu-item-img { width: 70px; height: 70px; background: #fef3c7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; overflow: hidden; }
+        .menu-item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .price-card { background: #fef3c7; border-radius: 24px; padding: 14px 18px; margin: 16px 0; display: flex; justify-content: space-between; align-items: center; }
+        .price-value { font-size: 24px; font-weight: 800; color: #ea580c; }
+        .btn-order { width: 100%; background: linear-gradient(105deg, #f97316, #ea580c); border: none; padding: 16px; border-radius: 40px; color: white; font-weight: 800; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn-order:active { transform: scale(0.98); }
+        .btn-order:disabled { opacity: 0.6; transform: none; }
+        
+        .status-card { background: #ecfdf5; border-left: 6px solid #10b981; border-radius: 20px; padding: 16px; margin-top: 20px; display: none; }
+        .status-card.show { display: block; }
+        
+        .history-section { background: white; border-radius: 28px; padding: 16px; margin-bottom: 16px; }
+        .history-header { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; }
+        .history-item { background: #f8fafc; border-radius: 18px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+        
+        .voucher-section { background: #f1f5f9; border-radius: 24px; padding: 10px 14px; margin: 18px 0; display: flex; gap: 10px; }
+        .voucher-section input { flex: 1; padding: 10px 14px; border: none; border-radius: 40px; font-size: 12px; background: white; }
+        .voucher-section button { background: #0284c7; border: none; padding: 8px 16px; border-radius: 40px; color: white; font-weight: 700; cursor: pointer; }
+        
+        .qty-btn { width: 28px; height: 28px; border-radius: 30px; border: none; font-weight: 800; cursor: pointer; font-size: 14px; margin: 0 4px; }
+        .qty-btn.minus { background: #fee2e2; color: #dc2626; }
+        .qty-btn.plus { background: #dcfce7; color: #16a34a; }
+        
+        /* Profile & Admin Info */
+        .info-row { display: flex; align-items: center; gap: 12px; font-size: 13px; padding: 10px 0; border-bottom: 1px dashed #f1f5f9; }
+        .info-label { width: 100px; font-weight: 700; color: #475569; display: flex; align-items: center; gap: 8px; }
+        .info-value { flex: 1; color: #1e293b; font-weight: 500; }
+        .badge-driver { background: #10b981; color: white; font-size: 10px; padding: 4px 10px; border-radius: 30px; font-weight: 600; }
+        .badge-super-admin { background: #8b5cf6; color: white; font-size: 10px; padding: 4px 10px; border-radius: 30px; font-weight: 600; }
+        
+        /* Driver Selection */
+        .driver-selector-title { font-size: 14px; font-weight: 800; margin: 16px 0 12px; color: #f97316; border-left: 4px solid #f97316; padding-left: 12px; }
+        .driver-option-item { display: flex; align-items: center; gap: 14px; background: #f8fafc; border-radius: 24px; padding: 12px 16px; margin-bottom: 10px; cursor: pointer; border: 2px solid transparent; transition: 0.15s; }
+        .driver-option-item.selected-driver { background: #fff7ed; border-color: #f97316; box-shadow: 0 2px 8px rgba(249,115,22,0.1); }
+        .driver-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ea580c); display: flex; align-items: center; justify-content: center; }
+        .driver-avatar i { font-size: 24px; color: white; }
+        
+        /* Admin Panel */
+        .admin-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 20px; padding: 16px; text-align: center; }
+        .stat-number { font-size: 28px; font-weight: 800; color: #f97316; }
+        .stat-label { font-size: 11px; color: #475569; margin-top: 4px; }
+        
+        .tab-buttons { display: flex; gap: 12px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 40px; font-weight: 700; cursor: pointer; background: #f1f5f9; color: #475569; transition: 0.2s; }
+        .tab-btn.active { background: #f97316; color: white; box-shadow: 0 4px 12px rgba(249,115,22,0.3); }
+        .tab-content { display: none; }
+        .tab-content.active-tab { display: block; }
+        
+        .driver-list, .order-list { display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+        .list-item { display: flex; align-items: center; gap: 14px; background: #f8fafc; border-radius: 20px; padding: 12px; border: 1px solid #e2e8f0; }
+        .admin-action-btns { display: flex; gap: 8px; }
+        .admin-btn { padding: 6px 14px; border-radius: 30px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; transition: 0.15s; }
+        .admin-btn.edit { background: #3b82f6; color: white; }
+        .admin-btn.delete { background: #ef4444; color: white; }
+        .admin-btn.status { background: #10b981; color: white; }
+        
+        .badge-status { padding: 4px 10px; border-radius: 30px; font-size: 10px; font-weight: 600; }
+        .badge-pending { background: #fef3c7; color: #d97706; }
+        .badge-success { background: #d1fae5; color: #059669; }
+        
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 3000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+        .login-box { background: white; border-radius: 40px; padding: 32px 24px; width: 85%; max-width: 340px; text-align: center; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3); }
+        .login-icon { font-size: 56px; color: #f97316; margin-bottom: 16px; }
+        .login-box h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; color: #1e293b; }
+        .login-sub { font-size: 12px; color: #64748b; margin-bottom: 24px; }
+        .login-box input { width: 100%; padding: 14px 16px; margin: 8px 0; border: 1.5px solid #e2e8f0; border-radius: 40px; font-size: 14px; transition: 0.15s; }
+        .login-box input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.1); }
+        .login-btn { background: #f97316; color: white; border: none; padding: 14px; border-radius: 40px; width: 100%; font-weight: 700; cursor: pointer; margin-top: 12px; transition: 0.2s; }
+        .login-btn:active { transform: scale(0.98); }
+        .login-btn.secondary { background: #475569; margin-top: 8px; }
+        .login-note { font-size: 11px; color: #94a3b8; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(3px); }
+        .modal.show { display: flex; }
+        .modal-content { background: white; border-radius: 32px; padding: 24px; width: 85%; max-width: 340px; text-align: center; }
+        
+        .payment-method-group-title { font-size: 12px; font-weight: 800; color: #f97316; margin: 16px 0 8px 4px; display: flex; align-items: center; gap: 8px; }
+        
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
+        
+        footer { text-align: center; font-size: 10px; color: #94a3b8; margin-top: 16px; padding-bottom: 10px; }
+        button { cursor: pointer; }
+        .edit-btn { background: none; border: none; color: #f97316; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 30px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="header">
+        <div class="header-top">
+            <div class="logo"><i class="fas fa-motorcycle"></i><span>OjekOnline</span></div>
+            <div class="badge"><i class="fas fa-shield-alt"></i> Aman & Cepat</div>
+        </div>
+        <div class="saldo-section">
+            <div><div class="saldo-label">Saldo OjekPay</div><div class="saldo-nominal" id="saldoDisplay">Rp 0</div></div>
+            <button class="btn-topup" id="topupBtn"><i class="fas fa-plus-circle"></i> Top Up</button>
+        </div>
+    </div>
+
+    <div class="pages-container">
+        <!-- BERANDA -->
+        <div id="homePage" class="page active-page">
+            <div class="service-grid">
+                <div class="service-card active" data-service="ride"><i class="fas fa-motorcycle"></i><span>Ojek Reguler</span></div>
+                <div class="service-card" data-service="food"><i class="fas fa-utensils"></i><span>Pesan Makanan</span></div>
+                <div class="service-card" data-service="cargo"><i class="fas fa-box"></i><span>Kirim Barang</span></div>
+            </div>
+            <div class="card">
+                <div id="rideForm">
+                    <div class="input-group"><label><i class="fas fa-map-pin"></i> Lokasi Penjemputan</label><input type="text" id="pickupLocation" placeholder="Masukkan lokasi anda"></div>
+                    <div class="input-group"><label><i class="fas fa-flag-checkered"></i> Lokasi Tujuan</label><input type="text" id="destinationLocation" placeholder="Masukkan tujuan"></div>
+                    <div class="input-group"><label>Pilih Layanan</label><select id="rideType"><option>Ojek Reguler</option><option>Ojek Premium</option></select></div>
+                </div>
+                <div id="foodForm" style="display: none;">
+                    <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 20px;"><div style="width: 60px; height: 60px; background: linear-gradient(135deg,#f97316,#ea580c); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 32px;">🍽️</div><div><h4 style="font-weight:800;">Warung Nasi Padang</h4><div style="font-size:12px;">⭐ 4.8 (1.2k+ rating)</div></div></div>
+                    <div class="menu-grid" id="menuGrid"></div>
+                    <div class="cart-summary" id="cartSummary" style="background:#f1f5f9; border-radius:20px; padding:12px; margin:12px 0;"></div>
+                    <div class="input-group"><label><i class="fas fa-home"></i> Alamat Pengiriman</label><input type="text" id="deliveryAddress" placeholder="Masukkan alamat lengkap"></div>
+                </div>
+                <div id="cargoForm" style="display: none;">
+                    <div class="input-group"><label>Jenis Barang</label><select id="cargoType"><option>Dokumen</option><option>Paket Kecil</option><option>Paket Besar</option></select></div>
+                    <div class="input-group"><label>Alamat Pickup</label><input type="text" id="cargoPickup" placeholder="Alamat penjemputan"></div>
+                    <div class="input-group"><label>Alamat Tujuan</label><input type="text" id="cargoDestination" placeholder="Alamat tujuan"></div>
+                </div>
+                
+                <div class="driver-selector-title"><i class="fas fa-user-check"></i> Pilih Driver Mitra</div>
+                <div id="driverSelectionList" style="max-height: 280px; overflow-y: auto;"></div>
+                
+                <div class="voucher-section"><input type="text" id="voucherCode" placeholder="Kode Voucher (OJEK10 / OJEK20)"><button id="applyVoucherBtn">Pakai</button></div>
+                
+                <div class="payment-method-group-title"><i class="fas fa-credit-card"></i> Metode Pembayaran</div>
+                <div class="payment-method-group-title" style="margin-top:0;"><i class="fas fa-wallet"></i> Dompet Digital</div>
+                <div class="payment-grid" id="paymentGridEwallet">
+                    <div class="payment-item selected" data-method="saldo"><i class="fas fa-wallet"></i><span>Saldo</span></div>
+                    <div class="payment-item" data-method="gopay"><i class="fab fa-google-pay"></i><span>GoPay</span></div>
+                    <div class="payment-item" data-method="dana"><i class="fas fa-mobile-alt"></i><span>DANA</span></div>
+                    <div class="payment-item" data-method="ovo"><i class="fas fa-coins"></i><span>OVO</span></div>
+                    <div class="payment-item" data-method="shopeepay"><i class="fas fa-store"></i><span>ShopeePay</span></div>
+                    <div class="payment-item" data-method="linkaja"><i class="fas fa-link"></i><span>LinkAja</span></div>
+                </div>
+                <div class="payment-method-group-title"><i class="fas fa-university"></i> Transfer Bank</div>
+                <div class="payment-grid" id="paymentGridBank">
+                    <div class="payment-item" data-method="bca"><i class="fas fa-university"></i><span>BCA</span></div>
+                    <div class="payment-item" data-method="mandiri"><i class="fas fa-landmark"></i><span>Mandiri</span></div>
+                    <div class="payment-item" data-method="bri"><i class="fas fa-bank"></i><span>BRI</span></div>
+                    <div class="payment-item" data-method="bni"><i class="fas fa-building-columns"></i><span>BNI</span></div>
+                </div>
+                <div class="payment-method-group-title"><i class="fas fa-qrcode"></i> Lainnya</div>
+                <div class="payment-grid" id="paymentGridOther">
+                    <div class="payment-item" data-method="qris"><i class="fas fa-qrcode"></i><span>QRIS</span></div>
+                    <div class="payment-item" data-method="cod"><i class="fas fa-hand-holding-usd"></i><span>COD</span></div>
+                </div>
+                
+                <div class="price-card"><span>Total Pembayaran</span><span class="price-value" id="totalPrice">Rp 0</span></div>
+                <button class="btn-order" id="orderBtn"><i class="fas fa-motorcycle"></i> Pesan Sekarang</button>
+                <div id="statusCard" class="status-card"><div id="statusMessage"></div><div id="driverInfo"></div></div>
+            </div>
+            <div class="history-section">
+                <div class="history-header"><span><i class="fas fa-clock"></i> Riwayat Pesanan</span><button class="clear-btn" id="clearHistoryBtn" style="background:none; border:none; color:#ef4444; font-size:12px; cursor:pointer;">Hapus Semua</button></div>
+                <div id="historyList">Belum ada pesanan</div>
+            </div>
+        </div>
+
+        <!-- PROFIL -->
+        <div id="profilePage" class="page">
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-user-circle"></i> Informasi Akun</h3><button class="edit-btn" id="editProfileBtn"><i class="fas fa-pen"></i> Edit</button></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-id-card"></i> ID Pengguna</div><div class="info-value" id="userIdDisplay">-</div></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-user"></i> Nama Lengkap</div><div class="info-value" id="userNameDisplay">-</div></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-envelope"></i> Email</div><div class="info-value" id="userEmailDisplay">-</div></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-phone"></i> Nomor HP</div><div class="info-value" id="userPhoneDisplay">-</div></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-map-marker-alt"></i> Alamat Tujuan</div><div class="info-value" id="userTujuanDisplay">-</div></div>
+                <button id="logoutUserBtn" style="margin-top: 20px; background: #ef4444; color:white; border:none; padding: 14px; border-radius: 40px; width:100%; font-weight:700; cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Logout Akun</button>
+            </div>
+        </div>
+
+        <!-- DRIVER LIST -->
+        <div id="driverPage" class="page">
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-truck-fast"></i> Mitra Driver Online</h3><span class="badge-driver"><i class="fas fa-check-circle"></i> Aktif</span></div>
+                <div id="driverListContainer" class="driver-list"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL -->
+        <div id="adminPage" class="page">
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-shield-alt"></i> Panel Administrator</h3><button class="edit-btn" id="editAdminBtn"><i class="fas fa-pen"></i> Edit Admin</button></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-id-badge"></i> ID Admin</div><div class="info-value" id="adminIdDisplay">-</div></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-user-tie"></i> Username</div><div class="info-value" id="adminUsernameDisplay">-</div></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-envelope"></i> Email Admin</div><div class="info-value" id="adminEmailDisplay">-</div></div>
+                <div class="info-row"><div class="info-label"><i class="fas fa-key"></i> Hak Akses</div><div class="info-value"><span class="badge-super-admin" id="adminRoleDisplay">Super Admin</span></div></div>
+            </div>
+            
+            <div class="card">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="orders">📋 Kelola Orderan</button>
+                    <button class="tab-btn" data-tab="drivers">👨‍✈️ Kelola Driver</button>
+                </div>
+                <div id="ordersTab" class="tab-content active-tab">
+                    <div class="admin-stats-grid" style="margin-bottom:16px;">
+                        <div class="stat-card"><div class="stat-number" id="totalOrdersCount">0</div><div class="stat-label">Total Order</div></div>
+                        <div class="stat-card"><div class="stat-number" id="pendingOrdersCount">0</div><div class="stat-label">Pending</div></div>
+                    </div>
+                    <div id="adminOrderList" class="order-list">Memuat...</div>
+                </div>
+                <div id="driversTab" class="tab-content">
+                    <button id="addDriverBtn" class="admin-btn edit" style="margin-bottom: 16px; width:100%; padding:12px;"><i class="fas fa-plus"></i> Tambah Driver Baru</button>
+                    <div id="adminDriverList" class="driver-list">Memuat...</div>
+                </div>
+            </div>
+            <button class="btn-order" id="logoutAdminBtn" style="background:#64748b; margin-bottom:20px;"><i class="fas fa-sign-out-alt"></i> Logout Admin</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="home"><i class="fas fa-home"></i><span>Beranda</span></div>
+        <div class="nav-item" data-page="profile"><i class="fas fa-user"></i><span>Profil</span></div>
+        <div class="nav-item" data-page="driver"><i class="fas fa-motorcycle"></i><span>Driver</span></div>
+        <div class="nav-item" data-page="admin"><i class="fas fa-shield-alt"></i><span>Admin</span></div>
+    </div>
+    <footer>© 2024 OjekOnline • Aman, Cepat, Terpercaya</footer>
+</div>
+
+<!-- MODALS -->
+<div id="editProfileModal" class="modal"><div class="modal-content"><h3 style="margin-bottom:16px;">Edit Profil</h3><input type="text" id="editName" placeholder="Nama" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><input type="email" id="editEmail" placeholder="Email" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><input type="tel" id="editPhone" placeholder="No HP" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><input type="text" id="editTujuan" placeholder="Alamat Tujuan" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><input type="password" id="editPassword" placeholder="Password Baru" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><button id="saveProfileBtn" class="login-btn" style="margin-top:0;">Simpan</button><button id="closeEditModalBtn" class="login-btn" style="background:#94a3b8; margin-top:8px;">Batal</button></div></div>
+<div id="editAdminModal" class="modal"><div class="modal-content"><h3 style="margin-bottom:16px;">Edit Admin</h3><input type="text" id="editAdminUsername" placeholder="Username" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><input type="email" id="editAdminEmail" placeholder="Email" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><input type="password" id="editAdminPassword" placeholder="Password Baru" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><select id="editAdminRole" style="width:100%; padding:12px; margin-bottom:12px; border-radius:30px; border:1px solid #e2e8f0;"><option value="Super Admin">Super Admin</option><option value="Admin Operasional">Admin Operasional</option></select><button id="saveAdminBtn" class="login-btn">Simpan</button><button id="closeEditAdminBtn" class="login-btn" style="background:#94a3b8; margin-top:8px;">Batal</button></div></div>
+<div id="qrisModal" class="modal"><div class="modal-content"><div id="qrcode-container"></div><button id="simulatePaymentBtn" class="login-btn" style="margin-top:12px;">Bayar (Simulasi)</button><button id="closeQrisBtn" class="login-btn" style="background:#94a3b8; margin-top:8px;">Batal</button></div></div>
+<div id="paymentInfoModal" class="modal"><div class="modal-content"><i class="fas fa-check-circle" style="font-size:48px; color:#10b981;"></i><h3 id="paymentMethodTitle" style="margin:12px 0;"></h3><p id="paymentMethodDesc"></p><button id="closePaymentInfoBtn" class="login-btn" style="margin-top:12px;">Tutup</button></div></div>
+
+<!-- LOGIN USER OVERLAY yang RAPI -->
+<div id="userLoginOverlay" class="login-overlay">
+    <div class="login-box">
+        <i class="fas fa-motorcycle login-icon"></i>
+        <h3>OjekOnline</h3>
+        <div class="login-sub">Masuk ke akun Anda</div>
+        <input type="text" id="userLoginUsername" placeholder="Email">
+        <input type="password" id="userLoginPassword" placeholder="Password">
+        <button class="login-btn" id="doUserLoginBtn"><i class="fas fa-sign-in-alt"></i> Masuk</button>
+        <button class="login-btn secondary" id="registerUserBtn"><i class="fas fa-user-plus"></i> Buat Akun Baru</button>
+        <div class="login-note"></div>
+    </div>
+</div>
+
+<script>
+    // Data Driver Awal
+    let driversData = [
+        { id: "DRV001", name: "Agus Wijaya", phone: "0812-3456-7890", location: "Jl. Merdeka No.45", status: "online", rating: 4.9, totalOrders: 342, vehicle: "Honda Beat", plate: "B 1234 ABC" },
+        { id: "DRV002", name: "Budi Santoso", phone: "0812-9876-5432", location: "Jl. Sudirman No.12", status: "online", rating: 4.8, totalOrders: 278, vehicle: "Yamaha NMAX", plate: "B 5678 XYZ" },
+        { id: "DRV003", name: "Citra Dewi", phone: "0813-5557-7888", location: "Jl. Gatot Subroto", status: "online", rating: 4.9, totalOrders: 412, vehicle: "Honda Vario", plate: "B 9090 DEF" },
+        { id: "DRV004", name: "Eka Pratama", phone: "0812-8889-9011", location: "Jl. Kemang Raya", status: "online", rating: 4.9, totalOrders: 523, vehicle: "Honda PCX", plate: "B 7777 JKL" }
+    ];
+    
+    let allOrders = [];
+    let currentUser = null;
+    let saldo = 150000;
+    let currentService = "ride";
+    let activeOrder = false;
+    let currentDiscount = 0;
+    let cart = {};
+    let orderHistory = [];
+    let selectedPayment = "saldo";
+    let pendingOrderPrice = 0;
+    let isAdminLoggedIn = false;
+    let selectedDriverId = "DRV001";
+    let adminData = { adminId: "ADM001", username: "admin", password: "admin123", email: "admin@ojekonline.com", role: "Super Admin" };
+    let usersDatabase = [];
+    
+    const menuData = [
+        { id: 1, name: "Nasi Rendang", price: 22000, img: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=80&h=80&fit=crop" },
+        { id: 2, name: "Ayam Pop", price: 20000, img: "https://images.unsplash.com/photo-1610057099431-d73a1c9d2f2f?w=80&h=80&fit=crop" },
+        { id: 3, name: "Sate Padang", price: 28000, img: "https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?w=80&h=80&fit=crop" }
+    ];
+    
+    // Helper Functions
+    function saveAllOrders() { localStorage.setItem("ojek_all_orders", JSON.stringify(allOrders)); }
+    function loadAllOrders() { let saved = localStorage.getItem("ojek_all_orders"); if(saved) allOrders = JSON.parse(saved); else allOrders = []; }
+    function saveDrivers() { localStorage.setItem("ojek_drivers", JSON.stringify(driversData)); }
+    function loadDrivers() { let saved = localStorage.getItem("ojek_drivers"); if(saved) driversData = JSON.parse(saved); }
+    function initUserDB() { let stored = localStorage.getItem("ojek_users_db"); if(stored) usersDatabase = JSON.parse(stored); else { usersDatabase = [{ id: "USER001", name: "Ahmad Rizki", email: "user@example.com", phone: "08123456789", tujuan: "Jakarta Selatan", password: "user123", saldo: 150000 }]; saveUserDB(); } }
+    function saveUserDB() { localStorage.setItem("ojek_users_db", JSON.stringify(usersDatabase)); }
+    function loginUser(email, pass) { let user = usersDatabase.find(u => u.email === email && u.password === pass); if(user) { currentUser = { ...user }; localStorage.setItem("ojek_current_user", JSON.stringify(currentUser)); saldo = currentUser.saldo || 150000; return true; } return false; }
+    function registerUser(name, email, phone, tujuan, password) { if(usersDatabase.find(u => u.email === email)) return false; let newUser = { id: "USER" + Date.now().toString(36).toUpperCase(), name, email, phone, tujuan, password, saldo: 150000 }; usersDatabase.push(newUser); saveUserDB(); return newUser; }
+    function loadCurrentUser() { let saved = localStorage.getItem("ojek_current_user"); if(saved) { currentUser = JSON.parse(saved); saldo = currentUser.saldo || 150000; updateSaldoDisplay(); renderProfile(); return true; } return false; }
+    function updateSaldoDisplay() { document.getElementById("saldoDisplay").innerText = `Rp ${saldo.toLocaleString('id-ID')}`; if(currentUser) { currentUser.saldo = saldo; localStorage.setItem("ojek_current_user", JSON.stringify(currentUser)); let dbUser = usersDatabase.find(u=>u.id===currentUser.id); if(dbUser) dbUser.saldo=saldo; saveUserDB(); } }
+    function renderProfile() { if(!currentUser) return; document.getElementById("userIdDisplay").innerText = currentUser.id; document.getElementById("userNameDisplay").innerText = currentUser.name; document.getElementById("userEmailDisplay").innerText = currentUser.email; document.getElementById("userPhoneDisplay").innerText = currentUser.phone; document.getElementById("userTujuanDisplay").innerText = currentUser.tujuan; }
+    function saveProfileEdit(name, email, phone, tujuan, newPass) { if(currentUser) { currentUser.name = name; currentUser.email = email; currentUser.phone = phone; currentUser.tujuan = tujuan; if(newPass) currentUser.password = newPass; localStorage.setItem("ojek_current_user", JSON.stringify(currentUser)); let dbIdx = usersDatabase.findIndex(u=>u.id===currentUser.id); if(dbIdx!==-1) usersDatabase[dbIdx]={...currentUser}; saveUserDB(); renderProfile(); } }
+    
+    function addOrderToAdmin(order) { allOrders.unshift(order); saveAllOrders(); if(isAdminLoggedIn) renderAdminOrders(); updateAdminStats(); }
+    function updateOrderStatus(orderId, status) { let order = allOrders.find(o=>o.id===orderId); if(order) { order.status = status; saveAllOrders(); if(isAdminLoggedIn) renderAdminOrders(); updateAdminStats(); } }
+    function deleteOrder(orderId) { allOrders = allOrders.filter(o=>o.id!==orderId); saveAllOrders(); if(isAdminLoggedIn) renderAdminOrders(); updateAdminStats(); }
+    function updateAdminStats() { document.getElementById("totalOrdersCount").innerText = allOrders.length; document.getElementById("pendingOrdersCount").innerText = allOrders.filter(o=>o.status!=="Selesai").length; }
+    
+    function addDriver(driver) { driversData.push(driver); saveDrivers(); if(isAdminLoggedIn) renderAdminDrivers(); renderDriverSelectionUI(); renderDriverListUI(); }
+    function updateDriver(driverId, newData) { let idx = driversData.findIndex(d=>d.id===driverId); if(idx!==-1) { driversData[idx]={...driversData[idx], ...newData}; saveDrivers(); if(isAdminLoggedIn) renderAdminDrivers(); renderDriverSelectionUI(); renderDriverListUI(); } }
+    function deleteDriver(driverId) { driversData = driversData.filter(d=>d.id!==driverId); saveDrivers(); if(isAdminLoggedIn) renderAdminDrivers(); renderDriverSelectionUI(); renderDriverListUI(); }
+    
+    function renderAdminOrders() { let container = document.getElementById("adminOrderList"); if(!container) return; if(allOrders.length===0) { container.innerHTML = "<div style='text-align:center;padding:20px;color:#94a3b8;'>Belum ada pesanan</div>"; return; } container.innerHTML = allOrders.map(order => `<div class="list-item"><div style="flex:1;"><div style="font-weight:800;">${order.serviceIcon} ${order.detail}</div><div style="font-size:11px;color:#64748b;">Rp ${order.price} • ${order.payment}</div><div style="margin-top:4px;"><span class="badge-status ${order.status==='Selesai'?'badge-success':'badge-pending'}">${order.status || 'Diproses'}</span></div></div><div class="admin-action-btns"><button class="admin-btn status" onclick="window.updateOrderStatus('${order.id}','Selesai')">✓ Selesai</button><button class="admin-btn delete" onclick="window.deleteOrder('${order.id}')">🗑 Hapus</button></div></div>`).join(''); }
+    function renderAdminDrivers() { let container = document.getElementById("adminDriverList"); if(!container) return; container.innerHTML = driversData.map(d => `<div class="list-item"><div class="driver-avatar" style="width:45px;height:45px;"><i class="fas fa-motorcycle"></i></div><div style="flex:1;"><div class="driver-name" style="font-weight:800;">${d.name}</div><div style="font-size:11px;color:#64748b;">${d.phone} | ${d.vehicle}</div><div style="font-size:10px; margin-top:2px;">⭐ ${d.rating} | ${d.status}</div></div><div class="admin-action-btns"><button class="admin-btn edit" onclick="window.editDriver('${d.id}')">✏️ Edit</button><button class="admin-btn delete" onclick="window.deleteDriver('${d.id}')">🗑 Hapus</button></div></div>`).join(''); }
+    
+    window.editDriver = function(driverId) { let driver = driversData.find(d=>d.id===driverId); if(driver) { let newName = prompt("Nama baru:", driver.name); let newPhone = prompt("No Telepon:", driver.phone); if(newName) updateDriver(driverId, { name: newName, phone: newPhone }); } };
+    window.updateOrderStatus = updateOrderStatus;
+    window.deleteOrder = deleteOrder;
+    
+    function renderDriverSelectionUI() { let container = document.getElementById("driverSelectionList"); if(!container) return; let onlineDrivers = driversData.filter(d=>d.status==="online"); if(onlineDrivers.length===0) { container.innerHTML = "<div style='padding:16px;text-align:center;background:#f1f5f9;border-radius:24px;'>⚠️ Tidak ada driver online saat ini</div>"; return; } container.innerHTML = onlineDrivers.map(driver => `<div class="driver-option-item ${selectedDriverId === driver.id ? 'selected-driver' : ''}" data-driver-id="${driver.id}"><div class="driver-avatar"><i class="fas fa-motorcycle"></i></div><div style="flex:1;"><div style="font-weight:800;">${driver.name}</div><div style="font-size:11px;color:#64748b;">⭐ ${driver.rating} • ${driver.vehicle}</div><div style="font-size:10px;color:#10b981;"><i class="fas fa-circle" style="font-size:6px;"></i> Online • ${driver.location.substring(0,20)}</div></div><div><i class="fas fa-chevron-right" style="color:#f97316;"></i></div></div>`).join(''); document.querySelectorAll('.driver-option-item').forEach(el => { el.addEventListener('click', () => { selectedDriverId = el.dataset.driverId; renderDriverSelectionUI(); }); }); }
+    function renderDriverListUI() { let container = document.getElementById("driverListContainer"); if(container) container.innerHTML = driversData.map(d => `<div class="list-item"><div class="driver-avatar" style="width:48px;height:48px;"><i class="fas fa-motorcycle"></i></div><div><div style="font-weight:800;">${d.name}</div><div style="font-size:11px;color:#64748b;">${d.vehicle} • ⭐ ${d.rating}</div><div style="font-size:10px;color:#10b981;"><i class="fas fa-circle" style="font-size:6px;"></i> ${d.status}</div></div></div>`).join(''); }
+    
+    function executeOrder(price, detail, icon, paymentMethod) { let driver = driversData.find(d=>d.id===selectedDriverId); if(!driver) { alert("Pilih driver terlebih dahulu!"); return; } activeOrder=true; document.getElementById("orderBtn").disabled=true; document.getElementById("statusCard").classList.add("show"); document.getElementById("statusMessage").innerHTML = `<i class="fas fa-check-circle" style="color:#10b981;"></i> Driver ${driver.name} sedang menuju lokasi Anda`; document.getElementById("driverInfo").innerHTML = `<div style="display:flex; gap:12px; margin-top:8px;"><div class="driver-avatar" style="width:40px;height:40px;"><i class="fas fa-motorcycle"></i></div><div><strong>${driver.name}</strong><br>${driver.vehicle} • ⭐ ${driver.rating}<br><span style="font-size:11px;">No: ${driver.phone}</span></div></div>`; if(paymentMethod==="saldo") { if(saldo>=price){ saldo-=price; updateSaldoDisplay(); } else { alert("Saldo tidak cukup!"); activeOrder=false; document.getElementById("orderBtn").disabled=false; return; } } let newOrder = { id: "ORD"+Date.now(), userId: currentUser?.id, serviceIcon: icon, detail: detail, price: price.toLocaleString(), payment: paymentMethod, status: "Diproses", time: new Date().toLocaleString() }; addOrderToAdmin(newOrder); orderHistory.unshift({ detail: `${icon} ${detail} (Driver: ${driver.name})`, price: `Rp ${price.toLocaleString()}`, payment: paymentMethod }); if(orderHistory.length>20) orderHistory.pop(); localStorage.setItem("ojek_history_"+currentUser?.id, JSON.stringify(orderHistory)); renderHistory(); if(currentService==="food") { cart={}; renderMenu(); updateCartSummary(); } currentDiscount=0; document.getElementById("voucherCode").value=""; calculatePrice(); setTimeout(()=>{ activeOrder=false; document.getElementById("orderBtn").disabled=false; document.getElementById("statusCard").classList.remove("show"); },2000); }
+    function renderHistory() { let container = document.getElementById("historyList"); if(!orderHistory.length) { container.innerHTML="<div style='text-align:center;padding:20px;color:#94a3b8;'>Belum ada pesanan</div>"; return; } container.innerHTML = orderHistory.map(h=>`<div class="history-item"><div>${h.detail}</div><div><strong>${h.price}</strong><br><small>${h.payment}</small></div></div>`).join(''); }
+    function loadUserHistory() { let hist = localStorage.getItem("ojek_history_"+currentUser?.id); if(hist) orderHistory = JSON.parse(hist); else orderHistory = []; renderHistory(); }
+    
+    function calculatePrice() { let price = currentService==="ride"?12000+Math.floor(Math.random()*5000):currentService==="food"?15000+Object.values(cart).reduce((s,c)=>s+(c.quantity*c.item.price),0):18000+Math.floor(Math.random()*8000); if(currentDiscount>0) price*= (100-currentDiscount)/100; price=Math.round(price); document.getElementById("totalPrice").innerHTML=`Rp ${price.toLocaleString()}`; return price; }
+    function updateQuantity(id, delta) { let item=menuData.find(m=>m.id===id); if(cart[id]) { let q=cart[id].quantity+delta; if(q<=0) delete cart[id]; else cart[id].quantity=q; } else if(delta>0) cart[id]={item, quantity:1}; document.getElementById(`qty-${id}`).innerText=cart[id]?.quantity||0; updateCartSummary(); calculatePrice(); }
+    function updateCartSummary() { let sumDiv=document.getElementById("cartSummary"); if(Object.keys(cart).length===0){ sumDiv.innerHTML="Keranjang kosong"; return; } let total=0,html='<div style="font-weight:700; margin-bottom:8px;">Pesanan Anda:</div>'; for(let id in cart){ let ct=cart[id]; let subtotal=ct.quantity*ct.item.price; total+=subtotal; html+=`<div style="display:flex; justify-content:space-between; margin-bottom:4px;">${ct.quantity}x ${ct.item.name}<span>Rp${subtotal.toLocaleString()}</span></div>`; } sumDiv.innerHTML=html+`<div style="border-top:1px solid #cbd5e1; margin-top:8px; padding-top:8px; display:flex; justify-content:space-between; font-weight:800;">Total <span>Rp${total.toLocaleString()}</span></div>`; }
+    function renderMenu() { let grid=document.getElementById("menuGrid"); if(!grid) return; grid.innerHTML=menuData.map(item=>`<div class="menu-item"><div class="menu-item-img"><img src="${item.img}" onerror="this.src='https://via.placeholder.com/70'"></div><div style="font-weight:700;">${item.name}</div><div style="font-size:12px;color:#f97316;">Rp${item.price.toLocaleString()}</div><div style="margin-top:8px;"><button class="qty-btn minus" data-id="${item.id}">-</button><span id="qty-${item.id}" style="margin:0 8px; min-width:20px; display:inline-block;">${cart[item.id]?.quantity||0}</span><button class="qty-btn plus" data-id="${item.id}">+</button></div></div>`).join(''); document.querySelectorAll('.qty-btn.plus').forEach(btn=>btn.addEventListener('click',()=>updateQuantity(parseInt(btn.dataset.id),1))); document.querySelectorAll('.qty-btn.minus').forEach(btn=>btn.addEventListener('click',()=>updateQuantity(parseInt(btn.dataset.id),-1))); }
+    function showQRIS(amount) { document.getElementById("qrcode-container").innerHTML=""; new QRCode(document.getElementById("qrcode-container"),{text:`QRIS://pay?amount=${amount}&merchant=OjekOnline`,width:180,height:180}); document.getElementById("qrisModal").classList.add("show"); }
+    function placeOrder() { if(!currentUser){alert("Silakan login terlebih dahulu!");return;} if(activeOrder) return; let price=calculatePrice(); if(selectedPayment==="saldo" && saldo<price){alert("Saldo tidak cukup! Silakan top up.");return;} let orderDetail="",serviceIcon=""; if(currentService==="ride"){ if(!document.getElementById("pickupLocation").value) return alert("Isi lokasi penjemputan!"); orderDetail=`Ojek dari ${document.getElementById("pickupLocation").value} ke ${document.getElementById("destinationLocation").value}`; serviceIcon="🏍️";} else if(currentService==="food"){ if(Object.keys(cart).length===0) return alert("Pilih menu terlebih dahulu!"); if(!document.getElementById("deliveryAddress").value) return alert("Isi alamat pengiriman!"); orderDetail=`Pesanan Makanan ke ${document.getElementById("deliveryAddress").value}`; serviceIcon="🍔";} else { if(!document.getElementById("cargoPickup").value) return alert("Isi alamat pickup!"); orderDetail=`Kirim Barang dari ${document.getElementById("cargoPickup").value} ke ${document.getElementById("cargoDestination").value}`; serviceIcon="📦";} if(selectedPayment==="qris"){ showQRIS(price); pendingOrderPrice=price; return;} if(selectedPayment==="cod"){ if(confirm(`Konfirmasi pesanan COD senilai Rp ${price.toLocaleString()}?`)) executeOrder(price,orderDetail,serviceIcon,selectedPayment); } else { executeOrder(price,orderDetail,serviceIcon,selectedPayment); } }
+    
+    function switchAdminTab(tab) { document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active-tab')); document.getElementById(tab+"Tab").classList.add('active-tab'); document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); if(tab==="orders") renderAdminOrders(); else renderAdminDrivers(); }
+    
+    // Event Listeners
+    document.getElementById("orderBtn")?.addEventListener("click", placeOrder);
+    document.getElementById("applyVoucherBtn")?.addEventListener("click",()=>{ let code=document.getElementById("voucherCode").value.trim().toUpperCase(); currentDiscount=(code==="OJEK10"?10:code==="OJEK20"?20:0); calculatePrice(); alert(currentDiscount?`Voucher ${code} berhasil! Diskon ${currentDiscount}%`:"Kode voucher tidak valid"); });
+    document.querySelectorAll(".service-card").forEach(c=>c.addEventListener("click",()=>{ currentService=c.dataset.service; document.querySelectorAll(".service-card").forEach(s=>s.classList.remove("active")); c.classList.add("active"); document.getElementById("rideForm").style.display=currentService==="ride"?"block":"none"; document.getElementById("foodForm").style.display=currentService==="food"?"block":"none"; document.getElementById("cargoForm").style.display=currentService==="cargo"?"block":"none"; calculatePrice(); }));
+    document.getElementById("topupBtn")?.addEventListener("click",()=>{ let nominal=50000; saldo+=nominal; updateSaldoDisplay(); alert(`Top up Rp ${nominal.toLocaleString()} berhasil!`); });
+    document.getElementById("simulatePaymentBtn")?.addEventListener("click",()=>{ document.getElementById("qrisModal").classList.remove("show"); if(pendingOrderPrice){ executeOrder(pendingOrderPrice,"Pembayaran QRIS","📱","qris"); pendingOrderPrice=0; } });
+    document.getElementById("closeQrisBtn")?.addEventListener("click",()=>document.getElementById("qrisModal").classList.remove("show"));
+    document.getElementById("closePaymentInfoBtn")?.addEventListener("click",()=>document.getElementById("paymentInfoModal").classList.remove("show"));
+    document.getElementById("logoutAdminBtn")?.addEventListener("click",()=>{ isAdminLoggedIn=false; localStorage.removeItem("ojek_admin_logged"); location.reload(); });
+    document.getElementById("logoutUserBtn")?.addEventListener("click",()=>{ localStorage.removeItem("ojek_current_user"); currentUser=null; location.reload(); });
+    document.getElementById("editProfileBtn")?.addEventListener("click",()=>{ if(currentUser){ document.getElementById("editName").value=currentUser.name; document.getElementById("editEmail").value=currentUser.email; document.getElementById("editPhone").value=currentUser.phone; document.getElementById("editTujuan").value=currentUser.tujuan; document.getElementById("editProfileModal").classList.add("show"); } });
+    document.getElementById("saveProfileBtn")?.addEventListener("click",()=>{ saveProfileEdit(document.getElementById("editName").value, document.getElementById("editEmail").value, document.getElementById("editPhone").value, document.getElementById("editTujuan").value, document.getElementById("editPassword").value); document.getElementById("editProfileModal").classList.remove("show"); alert("Profil berhasil diperbarui!"); });
+    document.getElementById("closeEditModalBtn")?.addEventListener("click",()=>document.getElementById("editProfileModal").classList.remove("show"));
+    document.getElementById("editAdminBtn")?.addEventListener("click",()=>{ if(isAdminLoggedIn){ document.getElementById("editAdminUsername").value=adminData.username; document.getElementById("editAdminEmail").value=adminData.email; document.getElementById("editAdminRole").value=adminData.role; document.getElementById("editAdminModal").classList.add("show"); } else alert("Login admin terlebih dahulu!"); });
+    document.getElementById("saveAdminBtn")?.addEventListener("click",()=>{ adminData.username=document.getElementById("editAdminUsername").value; adminData.email=document.getElementById("editAdminEmail").value; adminData.role=document.getElementById("editAdminRole").value; if(document.getElementById("editAdminPassword").value.trim()) adminData.password=document.getElementById("editAdminPassword").value; localStorage.setItem("ojek_admin_data",JSON.stringify(adminData)); renderAdminData(); document.getElementById("editAdminModal").classList.remove("show"); alert("Data admin diperbarui!"); });
+    document.getElementById("closeEditAdminBtn")?.addEventListener("click",()=>document.getElementById("editAdminModal").classList.remove("show"));
+    document.getElementById("addDriverBtn")?.addEventListener("click",()=>{ let name=prompt("Nama Driver:"); let phone=prompt("No HP:"); let vehicle=prompt("Kendaraan:"); if(name&&phone) addDriver({ id:"DRV"+Date.now(), name, phone, location:"Jakarta", status:"online", rating:4.5, totalOrders:0, vehicle, plate:"B 0000 ABC" }); });
+    document.getElementById("doUserLoginBtn")?.addEventListener("click",()=>{ if(loginUser(document.getElementById("userLoginUsername").value, document.getElementById("userLoginPassword").value)){ document.getElementById("userLoginOverlay").style.display="none"; loadUserHistory(); renderProfile(); renderDriverSelectionUI(); updateSaldoDisplay(); } else alert("Login gagal! Email atau password salah"); });
+    document.getElementById("registerUserBtn")?.addEventListener("click",()=>{ let email=prompt("Email baru:"); let name=prompt("Nama lengkap:"); let pass=prompt("Password:"); if(email&&name&&pass) if(registerUser(name,email,"08123456789","Jakarta",pass)) alert("Registrasi berhasil! Silakan login."); else alert("Email sudah terdaftar!"); });
+    document.getElementById("clearHistoryBtn")?.addEventListener("click",()=>{ if(confirm("Hapus semua riwayat pesanan?")){ orderHistory=[]; localStorage.setItem("ojek_history_"+currentUser?.id, JSON.stringify([])); renderHistory(); } });
+    
+    function checkAdminLogin() { let saved = localStorage.getItem("ojek_admin_logged"); if(saved==="true") { isAdminLoggedIn=true; renderAdminData(); renderAdminOrders(); renderAdminDrivers(); updateAdminStats(); document.getElementById("adminLoginOverlay")?.remove(); } else { let div=document.createElement('div'); div.id="adminLoginOverlay"; div.className="login-overlay"; div.innerHTML=`<div class="login-box"><i class="fas fa-shield-alt" style="font-size:48px; color:#f97316;"></i><h3>Admin Panel</h3><div class="login-sub">Masuk sebagai administrator</div><input type="text" id="loginUsername" placeholder="Username"><input type="password" id="loginPassword" placeholder="Password"><button class="login-btn" id="doLoginBtn">Masuk</button><div class="login-note">Username: admin<br>Password: admin123</div></div>`; document.body.appendChild(div); document.getElementById("doLoginBtn").addEventListener("click",()=>{ if(document.getElementById("loginUsername").value===adminData.username && document.getElementById("loginPassword").value===adminData.password){ isAdminLoggedIn=true; localStorage.setItem("ojek_admin_logged","true"); document.getElementById("adminLoginOverlay").remove(); renderAdminData(); renderAdminOrders(); renderAdminDrivers(); updateAdminStats(); alert("Login admin berhasil!"); } else alert("Username atau password salah!"); }); } }
+    function renderAdminData() { document.getElementById("adminIdDisplay").innerText=adminData.adminId; document.getElementById("adminUsernameDisplay").innerText=adminData.username; document.getElementById("adminEmailDisplay").innerText=adminData.email; document.getElementById("adminRoleDisplay").innerText=adminData.role; }
+    
+    document.querySelectorAll('.payment-item').forEach(p=>p.addEventListener("click",function(){ document.querySelectorAll('.payment-item').forEach(pi=>pi.classList.remove("selected")); this.classList.add("selected"); selectedPayment=this.dataset.method; document.getElementById("paymentMethodTitle").innerText=selectedPayment.toUpperCase(); document.getElementById("paymentMethodDesc").innerText=`Pembayaran menggunakan ${selectedPayment.toUpperCase()} akan diproses.`; document.getElementById("paymentInfoModal").classList.add("show"); }));
+    
+    document.querySelectorAll('.nav-item').forEach(nav=>nav.addEventListener('click',()=>{ let page=nav.dataset.page; document.querySelectorAll('.page').forEach(p=>p.classList.remove('active-page')); document.getElementById(page+'Page').classList.add('active-page'); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); nav.classList.add('active'); if(page==='admin' && !isAdminLoggedIn) checkAdminLogin(); if(page==='admin' && isAdminLoggedIn){ renderAdminOrders(); renderAdminDrivers(); updateAdminStats(); } if(page==='driver') renderDriverListUI(); }));
+    document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>switchAdminTab(btn.dataset.tab)));
+    
+    loadDrivers(); loadAllOrders(); initUserDB(); 
+    if(!loadCurrentUser()) document.getElementById("userLoginOverlay").style.display="flex"; 
+    else { loadUserHistory(); renderDriverSelectionUI(); updateSaldoDisplay(); renderProfile(); }
+    renderMenu(); calculatePrice(); renderDriverListUI(); checkAdminLogin();
+</script>
+</body>
+</html>
